@@ -1,0 +1,27 @@
+apiVersion: skaffold/v4beta11
+kind: Config
+metadata:
+  name: otopark-otomasyon
+
+build:
+  artifacts:
+    - image: otopark-otomasyon-backend
+      docker:
+        dockerfile: Dockerfile
+  local:
+    push: false   # minikube için; GKE'ye deploy ederken Cloud Code image repo'sunu sorar
+
+manifests:
+  rawYaml:
+    - k8s/deployment.yaml
+    - k8s/service.yaml
+
+deploy:
+  kubectl: {}
+
+portForward:
+  - resourceType: service
+    resourceName: otopark-otomasyon-backend
+    namespace: default
+    port: 8080
+    localPort: 8080

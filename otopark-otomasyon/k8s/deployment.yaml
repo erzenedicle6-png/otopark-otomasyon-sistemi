@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: otopark-otomasyon-backend
+  labels:
+    app: otopark-otomasyon-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: otopark-otomasyon-backend
+  template:
+    metadata:
+      labels:
+        app: otopark-otomasyon-backend
+    spec:
+      containers:
+        - name: otopark-otomasyon-backend
+          # Skaffold, build.artifacts.image ile eşleşen imajı burada
+          # otomatik olarak build edip tag'leyerek enjekte eder.
+          image: otopark-otomasyon-backend
+          ports:
+            - containerPort: 8080
+          env:
+            - name: TOTAL_CAPACITY
+              value: "50"
+            - name: PORT
+              value: "8080"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
